@@ -3,6 +3,7 @@ import ResultsTable from './ResultsTable';
 import ResultsChart from './ResultsChart';
 import ResultsPreview from './ResultsPreview';
 import { useAppState } from '../../context/AppStateContext';
+import { exportCSV, exportJSON, exportSQL } from '../../utils/exportUtils';
 
 function ResultsArea({ results, isLoading, onRunQuery }) {
   const { state, actions } = useAppState();
@@ -40,83 +41,17 @@ function ResultsArea({ results, isLoading, onRunQuery }) {
 
     switch (format) {
       case 'csv':
-        exportCSV();
+        exportCSV(results);
         break;
       case 'json':
-        exportJSON();
+        exportJSON(results);
         break;
       case 'sql':
-        exportSQL();
+        exportSQL(results);
         break;
       default:
         break;
     }
-  };
-
-  // Export data as CSV
-  const exportCSV = () => {
-    if (!results || !results.data) return;
-
-    // Get headers
-    const headers = results.columns.map((col) => col.name);
-
-    // Create CSV rows
-    const csvRows = [
-      headers.join(','), // Headers row
-      ...results.data.map((row) =>
-        headers
-          .map((header) => {
-            const value = row[header];
-            // Handle values that might contain commas, quotes, etc.
-            if (value === null || value === undefined) return '';
-            if (typeof value === 'string' && (value.includes(',') || value.includes('"'))) {
-              return `"${value.replace(/"/g, '""')}"`;
-            }
-            return value;
-          })
-          .join(',')
-      ),
-    ];
-
-    // Create and download the CSV file
-    const csvContent = csvRows.join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `facet_export_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  // Export data as JSON
-  const exportJSON = () => {
-    if (!results || !results.data) return;
-
-    const jsonContent = JSON.stringify(results.data, null, 2);
-    const blob = new Blob([jsonContent], { type: 'application/json;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `facet_export_${new Date().toISOString().slice(0, 10)}.json`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  // Export query as SQL
-  const exportSQL = () => {
-    if (!results || !results.sql) return;
-
-    const blob = new Blob([results.sql], { type: 'text/plain;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `facet_query_${new Date().toISOString().slice(0, 10)}.sql`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
   };
 
   // Close export menu when clicking outside or pressing ESC

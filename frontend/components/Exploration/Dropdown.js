@@ -14,7 +14,7 @@ const Dropdown = ({
   const wrapperRef = useRef(null);
   const searchInputRef = useRef(null);
 
-  const selectedOption = options.find((option) => option.id === value) || options[0];
+  const selectedOption = options.find((option) => option.id === value) || options[0] || { id: '', label: '' };
 
   // Filter options based on search term
   const filteredOptions = searchTerm
